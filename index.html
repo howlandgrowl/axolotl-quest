@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Axolotl Quest — The Lost Kingdom</title>
+<style>
+:root{color-scheme:dark;--ink:#e9f4f5;--muted:#98b1bb;--pink:#ff91c6;--mint:#6ee7c0;--panel:#192c39;--line:#304957}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#244451,#0d1b28 65%);font-family:system-ui,-apple-system,sans-serif;color:var(--ink);padding:clamp(10px,3vw,28px);user-select:none}
+main{max-width:1040px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px}h1{font-size:clamp(22px,4vw,35px);line-height:1;margin:0;color:var(--pink);letter-spacing:-1px}header small{display:block;margin-top:6px;color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase}button{font:inherit;font-weight:750;color:var(--ink);background:#263e4b;border:1px solid #476675;border-bottom-width:3px;border-radius:10px;padding:10px 14px;cursor:pointer;touch-action:none}button:hover{background:#355565}button:active,button.held{transform:translateY(2px);border-bottom-width:1px;background:#395e6b}button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#f58bbd;color:#231324;border-color:#ffb9d8}.primary:hover{background:#ffafd5}.toolbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}.toolbar button{font-size:12px;padding:8px 10px}
+.game{border:1px solid var(--line);border-radius:18px;background:#102331;overflow:hidden;box-shadow:0 20px 70px #0005}.hud{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:12px 15px;flex-wrap:wrap;background:#142937}.level{min-width:170px}.level small,.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:800}.level strong{font-size:17px}.stats{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.stat{font-size:16px;font-weight:800;white-space:nowrap}.hearts{color:#ff829e;font-size:20px;letter-spacing:1px}.coins{color:#ffd974}.dashbar{height:6px;background:#344c58;border-radius:10px;width:70px;overflow:hidden;margin-top:5px}.dashbar i{display:block;height:100%;background:var(--mint);width:100%}.stage{position:relative;background:#132334;isolation:isolate}.stage canvas{display:block;width:100%;height:auto;aspect-ratio:9/5;outline:none;touch-action:none}.overlay{position:absolute;inset:0;background:#091522c9;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;overflow:auto}.overlay[hidden]{display:none}.modal{width:min(480px,100%);padding:clamp(12px,3vw,28px);background:#192a3aee;border:1px solid #62818b;border-radius:18px;box-shadow:0 12px 50px #0006}.modal h2{color:var(--pink);font-size:clamp(21px,4vw,35px);margin:0 0 8px;line-height:1.05}.modal p{color:#c9dce0;font-size:clamp(12px,2vw,15px);line-height:1.5;margin:8px 0 12px}.modal .big{font-size:clamp(40px,7vw,64px);line-height:1}.modal .actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.levelgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}.levelgrid button{padding:8px 3px;font-size:12px}.levelgrid button span{display:block;font-size:16px}.controls{display:flex;align-items:center;justify-content:space-between;padding:11px;gap:8px;flex-wrap:wrap}.controls section{display:flex;gap:8px}.controls button{min-width:58px;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 12px}.controls small{font-size:10px;letter-spacing:.04em;font-weight:700;color:#bbd0d5}.controls .action{color:var(--pink)}.help{display:flex;justify-content:space-between;align-items:start;gap:10px;color:var(--muted);font-size:12px;line-height:1.5;margin:12px 4px 0}.help strong{color:#d7edea}kbd{border:1px solid #506974;border-bottom:2px solid #506974;border-radius:4px;padding:1px 5px;color:#dfeef0;font:inherit}.progress{display:flex;gap:4px;margin-top:8px}.progress i{height:4px;flex:1;background:#304653;border-radius:4px}.progress i.done{background:#72dfb9}.progress i.current{background:#ff9ecb}
+@media(max-width:560px){header{align-items:start}.toolbar button{font-size:10px;padding:6px}.hud{gap:5px;padding:8px}.level strong{font-size:14px}.stats{gap:10px}.stat{font-size:13px}.hearts{font-size:15px}.controls button{min-width:48px;font-size:18px;padding:6px 9px}.controls section{gap:4px}.help{font-size:11px;flex-wrap:wrap}.modal{padding:9px}.modal p{margin:5px 0 8px}.modal button{padding:5px 8px;font-size:12px}.levelgrid{gap:3px;margin:6px 0}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Axolotl Quest</h1><small>The Lost Kingdom</small></div><div class="toolbar"><button id="levelsBtn">Levels</button><button id="pauseBtn">Pause</button><button id="restartBtn">Retry level</button></div></header>
+<div class="game">
+<div class="hud"><div class="level"><small id="levelNumber">Level 01 / 10</small><strong id="levelName">Lotus Lake</strong></div><div class="stats"><div class="stat"><small>Health</small><span id="hearts" class="hearts">♥♥♥♥♥♥</span></div><div class="stat"><small>Coins</small><span id="coins" class="coins">0 / 4</span></div><div class="stat"><small>Total gold</small><span id="gold" class="coins">0</span></div><div class="stat"><small>Dash</small><div class="dashbar"><i id="dashbar"></i></div></div></div></div>
+<div class="stage"><canvas id="gameCanvas" width="1440" height="800" tabindex="0" aria-label="Axolotl Quest game world"></canvas><div class="overlay" id="overlay" hidden><div class="modal" id="modal"></div></div></div>
+<div class="controls"><section><button data-key="left" aria-label="Move left">◀<small>LEFT</small></button><button data-key="right" aria-label="Move right">▶<small>RIGHT</small></button></section><section><button class="action" data-key="dash" aria-label="Dash">⚡<small>DASH</small></button><button class="action" data-key="attack" aria-label="Sword attack">⚔<small>SWORD</small></button><button class="primary" data-key="jump" aria-label="Jump">↑<small>JUMP</small></button></section></div>
+</div>
+<div class="progress" id="progress" aria-label="Level progress"></div>
+<div class="help"><span><strong>Keyboard:</strong> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> move · <kbd>Space</kbd> double-jump · <kbd>X</kbd> sword · <kbd>Shift</kbd> dash · <kbd>Esc</kbd> pause</span><span>Collect every gold coin to open the portal. Jump against walls to wall-jump!</span></div>
+</main>
+<script>
+'use strict';
+// EDIT YOUR LEVELS HERE! Platforms are [x, y, width, height] in the 720 x 400 world.
+// The last platform is the exit, except in boss arenas where the floor is the exit.
+const LEVELS=[
+ {name:'Lotus Lake',sky:'#226e85',horizon:'#123f56',land:'#69dfb4',theme:'lake',hint:'Collect the coins. Press jump twice to leap higher!',p:[[0,365,155,35],[185,310,130,20],[345,255,135,20],[510,205,210,20]]},
+ {name:'Bamboo Forest',sky:'#376e50',horizon:'#153d38',land:'#a7d975',theme:'bamboo',hint:'Meet the shadow slimes. Hold X to swing your sword.',p:[[0,365,130,35],[165,295,120,20],[320,235,110,20],[465,295,100,20],[600,220,120,20]],enemy:2},
+ {name:'Crystal Caverns',sky:'#41447c',horizon:'#232249',land:'#b8a9ff',theme:'crystal',hint:'Slide against a wall, then jump to kick away.',p:[[0,365,130,35],[170,305,100,20],[305,240,110,20],[450,180,100,20],[585,120,135,20]],walls:[[270,315,22,85]],enemy:2},
+ {name:'Frozen Fortress',sky:'#3d83a8',horizon:'#204e70',land:'#c7f3ff',theme:'ice',hint:'Dash across the gaps. Watch the icy spikes!',p:[[0,365,130,35],[170,285,100,20],[310,210,100,20],[450,265,100,20],[590,190,130,20]],spikes:[[520,265,22]],enemy:2},
+ {name:'Lava Temple',sky:'#8b3b33',horizon:'#4c222b',land:'#ffc270',theme:'lava',hint:'Boss: dodge fireballs and strike with your bubble sword!',p:[[0,365,720,35],[135,265,125,18],[320,205,110,18],[510,265,110,18]],boss:'Lava Monster',hp:8},
+ {name:'Mushroom Kingdom',sky:'#7a497d',horizon:'#392b56',land:'#f3b5ec',theme:'mushroom',hint:'Bounce through the glowing mushroom grove.',p:[[0,365,140,35],[175,300,100,20],[310,235,100,20],[445,165,100,20],[580,230,140,20]],enemy:3},
+ {name:'Sky Islands',sky:'#5198c2',horizon:'#3b658b',land:'#e3faff',theme:'sky',hint:'Use your double-jump and dash for the tallest jumps.',p:[[0,365,115,35],[150,290,95,20],[285,220,95,20],[420,150,95,20],[555,90,165,20]],walls:[[390,245,20,155]],enemy:2},
+ {name:'Shadow Castle',sky:'#51436c',horizon:'#251e41',land:'#b99bea',theme:'castle',hint:'A secret treasure glimmers above the starting ledge...',p:[[0,365,130,35],[165,285,100,20],[305,210,100,20],[445,290,100,20],[585,215,135,20]],bonus:[[14,205,90,16]],secret:[57,182],enemy:3},
+ {name:'Dragon Mountain',sky:'#8c5543',horizon:'#472b38',land:'#ffae9d',theme:'dragon',hint:'Boss: leap over the Dragon King’s flames!',p:[[0,365,720,35],[140,265,120,20],[320,195,110,20],[510,265,110,20]],boss:'Dragon King',hp:12},
+ {name:'The Lost Kingdom',sky:'#30385e',horizon:'#20203d',land:'#f5d085',theme:'gold',hint:'Final boss: defeat the Shadow Emperor and save the kingdom!',p:[[0,365,720,35],[125,260,120,20],[300,190,120,20],[510,260,120,20]],boss:'Shadow Emperor',hp:16}
+];
+const W=720,H=400, PW=30,PH=28, MAX_HP=6, GRAVITY=.48, SPEED=4.5,JUMP=11.8;
+const canvas=document.getElementById('gameCanvas'), ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let level=0, hp=MAX_HP,gold=0,baseGold=0,unlocked=1,completed=0,player,coins,enemies,boss,shots,particles,secret,notice='',noticeTimer=0, tick=0,mode='title',previousMode='play',input=new Set(),pressed=new Set(),lastHUD='';
+try{let save=JSON.parse(localStorage.getItem('axolotlQuestProgressV1')||'{}');unlocked=clamp(Number(save.unlocked)||1,1,10);completed=clamp(Number(save.completed)||0,0,10);}catch{}
+function persist(){try{localStorage.setItem('axolotlQuestProgressV1',JSON.stringify({unlocked,completed}));}catch{}}
+function current(){return LEVELS[level];}
+function solids(){let l=current();return [...l.p,...(l.bonus||[]),...(l.walls||[])];}
+function portal(){let l=current();let p=l.boss?l.p[0]:l.p[l.p.length-1];return {x:W-36,y:p[1]-48,w:32,h:48};}
+function ready(){return coins.every(c=>c.got)&&(!boss||boss.hp<=0);}
+function clearInput(){input.clear();pressed.clear();document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('held'));}
+function load(i,fullHealth=false){level=i;if(fullHealth)hp=MAX_HP;baseGold=gold;let l=current();
+ player={x:25,y:365-PH,vx:0,vy:0,jumps:0,ground:true,wall:0,wallGrace:0,wallLock:0,face:1,dash:0,dashCool:0,attack:0,attackCool:0,inv:0};
+ coins=l.p.map(([x,y,w])=>({x:x+w/2,y:y-25,got:false}));
+ enemies=(l.enemy?l.p.slice(1,-1).slice(0,l.enemy):[]).map(([x,y,w],i)=>({x:x+w/2-12,y:y-24,min:x+5,max:x+w-30,dir:i%2?-1:1,hp:2,flash:0}));
+ boss=l.boss?{x:470,y:302,hp:l.hp,max:l.hp,flash:0,clock:0}:null;
+ shots=[];particles=[];secret=false;notice=l.hint;noticeTimer=220;tick=0;lastHUD='';clearInput();updateHUD();
+}
+function begin(i=0){gold=0;load(i,true);setMode('play');}
+function retry(){gold=baseGold;load(level,true);setMode('play');}
+function setMode(next){mode=next;clearInput();renderOverlay();if(next==='play')canvas.focus({preventScroll:true});}
+function pause(){if(mode==='play')setMode('pause');else if(mode==='pause')setMode('play');}
+function nextLevel(){completed=Math.max(completed,level+1);unlocked=Math.max(unlocked,Math.min(10,level+2));persist();if(level===9){setMode('win');return;}hp=Math.min(MAX_HP,hp+2);load(level+1);setMode('play');}
+function renderOverlay(){const o=$('overlay'),m=$('modal');o.hidden=mode==='play';$('pauseBtn').textContent=mode==='pause'?'Resume':'Pause';if(o.hidden)return;
+ const button=(id,t,primary=false)=>'<button id="'+id+'"'+(primary?' class="primary"':'')+'>'+t+'</button>';
+ if(mode==='title'){m.innerHTML='<div class="big">🌸</div><h2>Become the axolotl ninja!</h2><p>Ten magical worlds, three mighty bosses, and a kingdom waiting to be saved.</p><div class="actions">'+button('startGame','Start adventure',true)+button('selectGame','Choose level')+'</div>';}
+ else if(mode==='levels'){m.innerHTML='<h2>Choose your world</h2><p>Finish a level to unlock the next one.</p><div class="levelgrid">'+LEVELS.map((l,i)=>'<button data-level="'+i+'" title="'+l.name+'" '+(i>=unlocked?'disabled':'')+'><span>'+(i>=unlocked?'🔒':i<completed?'✓':'◆')+'</span>'+(i+1)+'</button>').join('')+'</div>'+button('closeLevels','Back');}
+ else if(mode==='pause'){m.innerHTML='<h2>Quest paused</h2><p>Take a breath, ninja.</p><div class="actions">'+button('resumeGame','Resume',true)+button('selectGame','Levels')+'</div>';}
+ else if(mode==='lose'){m.innerHTML='<h2>Try again, ninja!</h2><p>Your adventure isn’t over. Retry this level with full health.</p>'+button('retryGame','Retry level',true);}
+ else if(mode==='win'){m.innerHTML='<div class="big">🏆</div><h2>Axolotl Legend!</h2><p>You saved the Lost Kingdom!<br>Total gold: '+gold+'</p><div class="actions">'+button('startGame','Play again',true)+button('selectGame','Choose level')+'</div>';}
+ for(const [id,fn] of Object.entries({startGame:()=>begin(),selectGame:openLevels,closeLevels:()=>setMode(previousMode),resumeGame:()=>setMode('play'),retryGame:retry})){let b=$(id);if(b)b.onclick=fn;}
+ m.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>begin(Number(b.dataset.level)));
+}
+function openLevels(){if(mode==='levels'){setMode(previousMode);return;}previousMode=mode;setMode('levels');}
+$('levelsBtn').onclick=openLevels;$('pauseBtn').onclick=pause;$('restartBtn').onclick=retry;
+const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',KeyX:'attack',ShiftLeft:'dash',ShiftRight:'dash'};
+function down(k){if(mode!=='play')return;if(!input.has(k))pressed.add(k);input.add(k);}
+function up(k){input.delete(k);}
+window.addEventListener('keydown',e=>{if(e.code==='Escape'){e.preventDefault();if(!e.repeat)pause();return;}if(keymap[e.code]){e.preventDefault();down(keymap[e.code]);}});
+window.addEventListener('keyup',e=>{if(keymap[e.code]){e.preventDefault();up(keymap[e.code]);}});
+window.addEventListener('blur',()=>{if(mode==='play')setMode('pause');else clearInput();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')setMode('pause');});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('held');down(k);});const release=()=>{up(k);b.classList.remove('held');};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);});
+function burst(x,y,color,count=12){for(let i=0;i<count;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:22+Math.random()*14,color});}}
+function hurt(fromX){let p=player;if(p.inv||p.dash)return;hp--;p.inv=90;p.vy=-6;p.vx=p.x+PW/2<fromX?-5:5;p.wallLock=8;burst(p.x+15,p.y+12,'#ff8fa9');if(hp<=0)setMode('lose');}
+function fall(){hp--;if(hp<=0){setMode('lose');return;}Object.assign(player,{x:25,y:365-PH,vx:0,vy:0,jumps:0,ground:true,wall:0,wallGrace:0,wallLock:0,dash:0,attack:0,inv:75});notice='Careful! You kept your coins.';noticeTimer=100;}
+function overlap(a,b,c,d,x,y,w,h){return a<x+w&&a+c>x&&b<y+h&&b+d>y;}
+function update(){
+ if(mode!=='play')return;tick++;const p=player,l=current();if(noticeTimer>0)noticeTimer--;for(let k of ['dashCool','attackCool','inv','wallGrace','wallLock'])if(p[k]>0)p[k]--;
+ let dir=(input.has('right')?1:0)-(input.has('left')?1:0);
+ if(dir&&!p.dash&&!p.wallLock)p.face=dir;
+ if(pressed.has('jump')){
+  if(p.ground||p.jumps<2||p.wallGrace>0){if(!p.ground&&p.wallGrace>0){p.face=-p.wall;p.vx=p.face*6.3;p.wallLock=13;p.jumps=1;p.wallGrace=0;}else{p.jumps=p.ground?1:p.jumps+1;}p.vy=-JUMP;p.ground=false;p.dash=0;burst(p.x+15,p.y+PH,'#b9f4ec',6);}
+ }
+ if(pressed.has('dash')&&!p.dashCool){p.dash=11;p.dashCool=40;p.vy=0;}
+ if((input.has('attack')||pressed.has('attack'))&&!p.attackCool){p.attack=14;p.attackCool=19;}
+ pressed.clear();
+ if(p.dash){p.vx=p.face*11.5;p.vy=0;p.dash--;burst(p.x+15,p.y+15,'#ffb9de',2);}
+ else{if(!p.wallLock)p.vx=dir*SPEED;p.vy=Math.min(13,p.vy+GRAVITY);}
+ let oldX=p.x,oldY=p.y;let newWall=0;
+ p.x+=p.vx;if(p.x<=0){p.x=0;newWall=-1;}if(p.x>=W-PW){p.x=W-PW;newWall=1;}
+ for(let [x,y,w,h] of l.walls||[]){
+  if(!overlap(p.x,p.y,PW,PH,x,y,w,h))continue;
+  if(oldX+PW<=x+.1 && p.vx>0){p.x=x-PW;newWall=1;p.dash=0;}
+  else if(oldX>=x+w-.1 && p.vx<0){p.x=x+w;newWall=-1;p.dash=0;}
+ }
+ if(newWall){p.wall=newWall;p.wallGrace=7;if(!p.ground&&p.vy>2)p.vy=2;}
+ p.y+=p.vy;p.ground=false;
+ for(let [x,y,w,h] of solids()){
+  if(p.x+PW<=x||p.x>=x+w)continue;
+  if(p.vy>=0&&oldY+PH<=y+1&&p.y+PH>=y){p.y=y-PH;p.vy=0;p.ground=true;p.jumps=0;p.wallGrace=0;}
+  else if((l.walls||[]).some(wall=>wall[0]===x&&wall[1]===y)&&p.vy<0&&oldY>=y+h-1&&p.y<=y+h){p.y=y+h;p.vy=0;}
+ }
+ if(p.y>H+22){fall();return;}if(p.y<-PH){p.y=-PH;p.vy=Math.max(0,p.vy);}
+ for(let [x,y,w] of l.spikes||[]){if(overlap(p.x,p.y,PW,PH,x,y-13,w,13))hurt(x+w/2);}
+ for(let c of coins)if(!c.got&&Math.hypot(p.x+15-c.x,p.y+14-c.y)<24){c.got=true;gold++;burst(c.x,c.y,'#ffdd7d');}
+ if(l.secret&&!secret&&Math.hypot(p.x+15-l.secret[0],p.y+14-l.secret[1])<25){secret=true;gold+=10;hp=Math.min(MAX_HP,hp+2);notice='SECRET TREASURE! +10 gold';noticeTimer=180;burst(...l.secret,'#f8a5f7',30);}
+ for(let e of enemies){if(e.hp<=0)continue;e.x+=e.dir*1.15;if(e.x<=e.min||e.x>=e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1;}if(e.flash)e.flash--;
+  if(p.attack===13&&Math.abs(e.x+12-(p.x+15+p.face*25))<44&&Math.abs(e.y+12-(p.y+14))<34){e.hp--;e.flash=8;burst(e.x+12,e.y+12,'#c7befb');if(!e.hp)gold+=2;}
+  if(e.hp>0&&overlap(p.x,p.y,PW,PH,e.x,e.y,24,24))hurt(e.x+12);
+ }
+ if(boss&&boss.hp>0){boss.clock++;boss.x=470+Math.sin(boss.clock/(level===9?51:68))*105;if(boss.flash)boss.flash--;
+  const interval=level===9?68:level===8?86:105;
+  if(boss.clock%interval===0){let vx=p.x+15<boss.x?-4.5:4.5;shots.push({x:boss.x,y:boss.y+42,vx,vy:0});if(level===9)shots.push({x:boss.x,y:boss.y+12,vx:vx*.82,vy:-.65});}
+  if(p.attack===13&&Math.abs(boss.x-(p.x+15+p.face*24))<71&&Math.abs(boss.y+30-(p.y+14))<64){boss.hp--;boss.flash=8;burst(boss.x,boss.y+30,'#ffe0a8');if(boss.hp<=0){gold+=15;shots=[];notice='BOSS DEFEATED! +15 gold';noticeTimer=200;burst(boss.x,boss.y+30,'#ffd574',40);}}
+  if(boss.hp>0&&overlap(p.x,p.y,PW,PH,boss.x-36,boss.y+5,72,56))hurt(boss.x);
+ }
+ for(let s of shots){s.x+=s.vx;s.y+=s.vy;if(Math.hypot(s.x-p.x-15,s.y-p.y-14)<20){hurt(s.x);s.dead=true;}}shots=shots.filter(s=>!s.dead&&s.x>-30&&s.x<W+30&&s.y>-20);
+ if(p.attack)p.attack--;for(let q of particles){q.x+=q.vx;q.y+=q.vy;q.vy+=.12;q.life--;}particles=particles.filter(q=>q.life>0);
+ let exit=portal();if(mode==='play'&&ready()&&overlap(p.x,p.y,PW,PH,exit.x+5,exit.y,exit.w-10,exit.h)){nextLevel();}
+ updateHUD();
+}
+function updateHUD(){let collected=coins.filter(c=>c.got).length,s=[level,hp,gold,collected,player.dashCool,completed].join();if(s===lastHUD)return;lastHUD=s;$('levelNumber').textContent='Level '+String(level+1).padStart(2,'0')+' / 10';$('levelName').textContent=current().name;$('hearts').textContent='♥'.repeat(Math.max(0,hp))+'♡'.repeat(MAX_HP-Math.max(0,hp));$('coins').textContent=collected+' / '+coins.length;$('gold').textContent=gold;$('dashbar').style.width=(100*(1-player.dashCool/40))+'%';$('progress').innerHTML=LEVELS.map((_,i)=>'<i class="'+(i===level?'current':i<completed?'done':'')+'"></i>').join('');}
+// Canvas artwork, all drawn locally: no sprites, fonts or external downloads.
+function ellipse(x,y,rx,ry,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
+function poly(points,fill){ctx.fillStyle=fill;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();}
+function round(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+function background(l){let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,l.sky);grad.addColorStop(1,l.horizon);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ ellipse(595,59,38,38,'#ffe9b425');ellipse(595,59,29,29,l.theme==='lava'||l.theme==='dragon'?'#ffb47b':'#fff0cf');
+ for(let i=0;i<44;i++){let x=(i*137+23)%W,y=(i*71+11)%230;ellipse(x,y,1+(i%3)*.3,1+(i%3)*.3,'#ffffff45');}
+ for(let layer=0;layer<2;layer++){for(let i=0;i<9;i++){let x=i*110-40,top=125+((i*37+layer*51)%95)+layer*43;poly([[x-105,400],[x,top],[x+120,400]],layer?'#12253655':'#182d4855');}}
+ if(l.theme==='bamboo'){for(let i=0;i<12;i++){let x=i*67+4,y=100+(i%4)*28;ctx.fillStyle='#123e3d70';ctx.fillRect(x,y,7,400-y);for(let j=0;j<4;j++){poly([[x+3,y+j*49],[x-29,y+j*49-11],[x-9,y+j*49+5]],'#214e4380');poly([[x+5,y+j*49+20],[x+37,y+j*49+5],[x+18,y+j*49+23]],'#214e4380');}}}
+ if(l.theme==='lake'){for(let i=0;i<18;i++){let x=(i*97+tick*.18)%W,y=354+(i%4)*12;ellipse(x,y,25,3,'#8de8dd35');}for(let i=0;i<9;i++){let x=(i*89+37)%W;ellipse(x,386-(i%2)*9,17,4,'#27866e');if(i%2===0)ellipse(x,379,6,5,'#f8a9ce');}}
+ if(l.theme==='crystal'||l.theme==='ice'){for(let i=0;i<10;i++){let x=i*82+5,y=330+(i%3)*15;poly([[x-13,y],[x-7,y-49-i%3*9],[x+8,y-59],[x+19,y-18],[x+12,y]],l.theme==='ice'?'#c8faff22':'#b9a3ff35');}}
+ if(l.theme==='mushroom'){for(let i=0;i<8;i++){let x=i*105+10,y=285+(i%3)*22;round(x-5,y,10,90,4,'#d2a5d34a');ellipse(x,y,32,15,'#e09bea55');ellipse(x-12,y-3,5,3,'#fff2fa55');}}
+ if(l.theme==='sky'){for(let i=0;i<8;i++){let x=(i*119+tick*.12)%850-50,y=80+i%4*79;ellipse(x,y,47,11,'#d5f9ff30');ellipse(x-15,y-9,21,12,'#d5f9ff30');}}
+ if(l.theme==='castle'||l.theme==='gold'){for(let i=0;i<8;i++){let x=i*103,y=175+(i%3)*42;ctx.fillStyle='#14192d80';ctx.fillRect(x,y,70,230);for(let j=0;j<3;j++)ctx.fillRect(x+j*26,y-12,14,18);round(x+27,y+30,13,31,6,'#ffdd9f30');}}
+ if(l.theme==='lava'||l.theme==='dragon'){for(let i=0;i<5;i++){let x=i*169+15;poly([[x-85,400],[x-11,180+(i%2)*50],[x+20,180+(i%2)*50],[x+100,400]],'#482b3c88');}for(let i=0;i<16;i++){let x=(i*103+7)%W,y=390-((i*37+tick*.6)%105);ellipse(x,y,2.5,2.5,'#ffca6550');}}
+}
+function drawPlatform([x,y,w,h],l){round(x,y,w,h,3,'#233545');ctx.fillStyle='#ffffff08';ctx.fillRect(x+3,y+8,w-6,Math.max(1,h-11));ctx.fillStyle=l.land;ctx.fillRect(x,y,w,6);ctx.fillStyle='#fff3';ctx.fillRect(x,y,w,2);for(let j=x+18;j<x+w-2;j+=25){ctx.fillStyle='#081d2955';ctx.fillRect(j,y+8,2,Math.max(1,h-9));}}
+function drawAxolotl(p){ctx.save();ctx.translate(p.x+15,p.y+14);ctx.scale(p.face,1);const bob=p.ground?Math.sin(tick/6)*Math.min(1,Math.abs(p.vx))*.65:0;ctx.translate(0,bob);
+ // Tail, external gills, little feet, and the red ninja headband.
+ ctx.fillStyle='#f297c4';ctx.beginPath();ctx.moveTo(-8,6);ctx.quadraticCurveTo(-27,17,-31,0);ctx.quadraticCurveTo(-20,7,-8,-1);ctx.fill();
+ for(let side of [-1,1])for(let i=0;i<3;i++){ctx.save();ctx.translate(side*14,-9+i*7);ctx.rotate(side*(-.65+i*.5));ellipse(side*5,0,9,3.5,'#eb6ba8');ellipse(side*9,0,4,2,'#ffb3d1');ctx.restore();}
+ ellipse(0,3,13,11,'#ef8abb');round(-12,8,8,7,3,'#de6d9f');round(5,8,8,7,3,'#de6d9f');
+ ellipse(0,-5,16,11,'#ffc4df');ellipse(-4,-8,8,4,'#ffdfeb');round(-16,-13,32,5,2,'#d83555');poly([[-15,-12],[-29,-15],[-24,-9],[-31,-6],[-15,-8]],'#d83555');ellipse(-6,-4,2.5,3,'#222438');ellipse(7,-4,2.5,3,'#222438');ellipse(-5.4,-5,0.8,.8,'#fff');ellipse(7.5,-5,0.8,.8,'#fff');ellipse(-11,1,3,1.5,'#ed83ad');ellipse(11,1,3,1.5,'#ed83ad');ctx.strokeStyle='#a64979';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(1,0,4,0,Math.PI);ctx.stroke();
+ // Sword handle and blade remain visible even when not attacking.
+ if(!p.attack){ctx.save();ctx.translate(12,6);ctx.rotate(-.55);round(-2,-10,4,19,2,'#e1faff');round(-5,4,10,3,1,'#fbd782');round(-2,7,4,6,1,'#645176');ctx.restore();}
+ ctx.restore();
+ if(p.attack){ctx.save();ctx.translate(p.x+15,p.y+14);ctx.scale(p.face,1);ctx.strokeStyle='#a4f9f8';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,38,-1.25,1.25);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,39,-1.25,1.25);ctx.stroke();ctx.restore();}
+}
+function drawBoss(b,l){let x=b.x,y=b.y,body=b.flash?'#fff1bb':level===9?'#9069d9':level===8?'#dc7770':'#ed9b4b';
+ if(level===4){poly([[x-45,y+48],[x-38,y+4],[x-19,y+16],[x-8,y-17],[x+10,y+9],[x+26,y-9],[x+43,y+22],[x+47,y+60]],body);ellipse(x,y+39,44,27,body);poly([[x-31,y+49],[x-20,y+22],[x-6,y+45],[x+10,y+16],[x+23,y+47]],'#fff0a570');}
+ else if(level===8){poly([[x-8,y+27],[x-68,y-32],[x-49,y+19],[x-23,y+38],[x+8,y+32],[x+65,y-36],[x+57,y+16],[x+20,y+43]],'#934d65');ellipse(x,y+37,43,28,body);ellipse(x-8,y+13,29,22,body);poly([[x-28,y-1],[x-30,y-20],[x-15,y-6]],'#ffe2b5');poly([[x+8,y-1],[x+12,y-22],[x+21,y-3]],'#ffe2b5');}
+ else{poly([[x-47,y+63],[x-27,y+12],[x-15,y-13],[x+15,y-13],[x+27,y+12],[x+47,y+63]],body);ellipse(x,y+13,26,25,'#292038');poly([[x-22,y-7],[x-25,y-27],[x-8,y-16],[x,y-32],[x+9,y-16],[x+25,y-27],[x+22,y-7]],'#f2ce77');ellipse(x,y+41,7,9,'#f9a8d4');}
+ ellipse(x-13,y+13,5,5,'#fff1af');ellipse(x+13,y+13,5,5,'#fff1af');ellipse(x-13,y+13,2,3,'#32263d');ellipse(x+13,y+13,2,3,'#32263d');
+ round(205,14,310,11,5,'#15202c');round(207,16,306*b.hp/b.max,7,4,'#ff8590');ctx.fillStyle='#fff5e4';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(l.boss.toUpperCase(),360,42);ctx.textAlign='left';
+}
+function draw(){let l=current();ctx.setTransform(2,0,0,2,0,0);background(l);
+ for(let p of solids())drawPlatform(p,l);
+ for(let [x,y,w] of l.spikes||[])for(let a=x;a<x+w;a+=11)poly([[a,y],[a+5.5,y-13],[a+11,y]],'#eaf9ff');
+ for(let c of coins)if(!c.got){let y=c.y+Math.sin(tick/12+c.x)*1.5,rx=6+2*Math.sin(tick/9+c.x);ellipse(c.x,y,12,13,'#ffd67217');ellipse(c.x,y,rx,9,'#ffd46c');ellipse(c.x-1,y-1,Math.max(2,rx-2),6,'#f4ad47');ctx.strokeStyle='#fff5c9';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(c.x,y-5);ctx.lineTo(c.x,y+5);ctx.stroke();}
+ if(l.secret&&!secret){let [x,y]=l.secret;ellipse(x,y,14+Math.sin(tick/10)*3,14,'#f4b4ff30');poly([[x,y-10],[x+7,y],[x,y+10],[x-7,y]],'#e6b1ff');}
+ let e=portal(),open=ready();round(e.x-3,e.y-3,e.w+6,e.h+3,12,open?'#88f8c46b':'#7793a04f');round(e.x,e.y,e.w,e.h,10,open?'#57c4a0':'#586778');round(e.x+5,e.y+6,e.w-10,e.h-6,8,open?'#163d52':'#263448');if(open){ellipse(e.x+e.w/2,e.y+23,9+Math.sin(tick/8)*2,17,'#9ff5db');ellipse(e.x+e.w/2,e.y+23,5,12,'#ecffea');}else{round(e.x+13,e.y+21,12,10,2,'#e3c47b');ctx.strokeStyle='#e3c47b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x+19,e.y+21,4,Math.PI,2*Math.PI);ctx.stroke();}
+ for(let m of enemies)if(m.hp>0){ellipse(m.x+12,m.y+13,13,11,m.flash?'#f5eaff':'#78499a');ellipse(m.x+9,m.y+7,10,4,'#ad75c5');ellipse(m.x+7,m.y+10,3,3,'#fff0a7');ellipse(m.x+17,m.y+10,3,3,'#fff0a7');round(m.x+2,m.y-5,m.hp*10,3,1,'#ff8b9b');}
+ if(boss&&boss.hp>0)drawBoss(boss,l);
+ for(let s of shots){ellipse(s.x,s.y,13,10,'#f88b6438');ellipse(s.x,s.y,9,8,level===9?'#d7a3ff':'#ff974f');ellipse(s.x,s.y,4,4,'#fff2ba');}
+ for(let q of particles){ctx.globalAlpha=Math.min(1,q.life/12);ellipse(q.x,q.y,2,2,q.color);}ctx.globalAlpha=1;
+ if(!player.inv||Math.floor(player.inv/5)%2===0)drawAxolotl(player);
+ if(noticeTimer>0){ctx.font='bold 11px system-ui';let wid=Math.min(W-24,ctx.measureText(notice).width+24);round((W-wid)/2,boss&&boss.hp>0?49:12,wid,24,7,'#142334c9');ctx.fillStyle='#e6ffef';ctx.textAlign='center';ctx.fillText(notice,W/2,boss&&boss.hp>0?65:28);ctx.textAlign='left';}
+}
+load(0,true);renderOverlay();draw();
+let last=performance.now(),acc=0;
+function frame(now){let delta=Math.min(100,now-last);last=now;acc+=delta;while(acc>=1000/60){update();acc-=1000/60;}draw();requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
